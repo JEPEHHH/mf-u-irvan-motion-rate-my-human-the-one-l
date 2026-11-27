@@ -9,22 +9,31 @@ overridden with the MAKEFUN_OUTPUT_DIR environment variable.
 import os
 from pathlib import Path
 
-WIFI_SECRET = "trustmebro"
-HOUR = "2am"
-VERDICT = "just refresh"
+# The whole review is one habit plus the verdict; keep the parts named so the
+# sentence reads as data, not as prose buried in code.
+ROUTER_NAME = "trustmebro"
+CALL_HOUR = "2am"
+ONE_LINER_FIX = "just restart it"
+STARS_WITHHELD = "four"
 OUTPUT_FILE = "entry.txt"
+
+# Shape: odd detail, the fix he swears by, then the sting. One breath, one line.
+REVIEW_TEMPLATE = (
+    "Named his wifi '%s' and still made me type it twice, then fixed my laptop "
+    "at %s by telling me to %s \u2014 %s stars, one withheld because he'd call "
+    "that a personality."
+)
 
 
 def build_review():
-    """Assemble the one-line review from one concrete late-night habit."""
-    return (
-        "Left a 5-star review because the wifi password was '%s' and he "
-        "still said '%s' at %s while I was on call." % (WIFI_SECRET, VERDICT, HOUR)
-    )
+    """Fill the review template in fixed order: wifi, hour, fix, stars."""
+    return REVIEW_TEMPLATE % (ROUTER_NAME, CALL_HOUR, ONE_LINER_FIX, STARS_WITHHELD)
 
 
 REVIEW = build_review()
 DEFAULT_OUTPUT_DIR = "/output"
+MIN_CHARS = 1
+MAX_CHARS = 200
 ENCODING = "utf-8"
 
 
@@ -39,8 +48,10 @@ def validate(line):
     if not isinstance(line, str):
         raise TypeError("review must be a string")
     count = len(line)
-    if count < 1 or count > 200:
-        raise ValueError("review must be 1..200 characters, got %d" % count)
+    if count < MIN_CHARS or count > MAX_CHARS:
+        raise ValueError(
+            "review must be %d..%d characters, got %d" % (MIN_CHARS, MAX_CHARS, count)
+        )
     if not line.strip():
         raise ValueError("review must not be whitespace only")
     if "\n" in line or "\r" in line:
